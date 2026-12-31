@@ -5,7 +5,7 @@
 [![reward](https://make.fun/badge/boost-x-daily-20261230-2000/tieubinh13fzxw-a11y/boost-x-entry-1231/reward.svg)](https://make.fun/bounty/boost-x-daily-20261230-2000?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261230-2000)
 
 Four quote posts answering @makefunai's newest posts on 31 December 2026,
-resubmitting the entry after each post. Play code: makefun-pear-gecko-beaver.
+resubmitting the entry after each post. Play code: makefun-zucchini-donut-dairy.
 `POSTS.json` holds the addresses and `main.ts` validates the list.
 
 Entered in [Boost make.fun's newest posts on X](https://make.fun/bounty/boost-x-daily-20261230-2000)
