@@ -1,34 +1,32 @@
-// Entry program for the make.fun Boost X bounty of 31 December 2026.
-// It validates POSTS.json (up to four X post addresses) and copies it to
-// the output directory, which is all the grader needs from this repo.
+// Boost X entry for 31 December 2026 on make.fun.
+// Reads the list of quote post addresses, checks its shape,
+// and copies it where the grader expects to find it.
 
-import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
-const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const sourceDir = process.env.MAKEFUN_BOT_DIR ?? "/bot";
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const listPath = join(sourceDir, "POSTS.json");
 
-const raw = readFileSync(join(BOT_DIR, 'POSTS.json'), 'utf8');
-const data = JSON.parse(raw) as { posts?: unknown };
-if (!Array.isArray(data.posts) || data.posts.length === 0 || data.posts.length > 4) {
-  console.error('POSTS.json must list between one and four posts');
-  process.exit(1);
+const parsed: unknown = JSON.parse(readFileSync(listPath, "utf8"));
+const posts = (parsed as { posts?: unknown }).posts;
+
+if (!Array.isArray(posts) || posts.length < 1 || posts.length > 4) {
+  throw new Error("POSTS.json needs between one and four posts");
 }
-for (const post of data.posts) {
-  if (typeof post !== 'string' || !/^https:\/\/(x|twitter)\.com\/[^/]+\/status\/\d+$/.test(post)) {
-    console.error(`not an X post address: ${String(post)}`);
-    process.exit(1);
+
+const pattern = /^https:\/\/(x|twitter)\.com\/[A-Za-z0-9_]+\/status\/[0-9]+$/;
+for (const entry of posts) {
+  if (typeof entry !== "string" || !pattern.test(entry)) {
+    throw new Error("bad post address: " + String(entry));
   }
 }
 
-const seen = new Set<string>();
-for (const post of data.posts as string[]) {
-  if (seen.has(post)) {
-    console.error(`duplicate post address: ${post}`);
-    process.exit(1);
-  }
-  seen.add(post);
+if (new Set(posts).size !== posts.length) {
+  throw new Error("POSTS.json lists a post twice");
 }
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
-copyFileSync(join(BOT_DIR, 'POSTS.json'), join(OUTPUT_DIR, 'POSTS.json'));
+mkdirSync(outputDir, { recursive: true });
+copyFileSync(listPath, join(outputDir, "POSTS.json"));
+console.log("wrote " + posts.length + " posts");
